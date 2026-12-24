@@ -283,6 +283,11 @@ export class HoleGameEngine {
     vecZ: 0,
     radius: 72,
   };
+  private touchSteer = {
+    active: false,
+    clientX: 0,
+    clientY: 0,
+  };
 
   // Loop
   private rafId = 0;
@@ -434,6 +439,8 @@ export class HoleGameEngine {
     this.tooBigTimer = 0;
     this.pointerTarget = null;
     this.pointerDown = false;
+    this.touchSteer.active = false;
+    this.joystick.active = false;
     this.cameraShake = 0;
     this.targetCollected.clear();
     for (const t of level.targets) {
@@ -889,29 +896,6 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       }
     };
 
-    const updateJoystick = (clientX: number, clientY: number) => {
-      const dx = clientX - this.joystick.originX;
-      const dy = clientY - this.joystick.originY;
-      const dist = Math.hypot(dx, dy);
-      const maxR = this.joystick.radius;
-      if (dist > 6) {
-        const nx = dx / dist;
-        const ny = dy / dist;
-        const clamped = Math.min(dist, maxR);
-        this.joystick.knobX = this.joystick.originX + nx * clamped;
-        this.joystick.knobY = this.joystick.originY + ny * clamped;
-        const lin = Math.min(1, (dist - 6) / (maxR - 6));
-        const mag = lin * (0.42 + 0.58 * lin);
-        this.joystick.vecX = nx * mag;
-        this.joystick.vecZ = ny * mag;
-      } else {
-        this.joystick.knobX = this.joystick.originX;
-        this.joystick.knobY = this.joystick.originY;
-        this.joystick.vecX = 0;
-        this.joystick.vecZ = 0;
-      }
-    };
-
     const onPointerDown = (e: PointerEvent) => {
       if (this.status !== 'playing') return;
       if (this.activePointerId !== null && this.activePointerId !== e.pointerId) return;
@@ -923,23 +907,15 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       } catch {
         // Ignore
       }
-      if (e.pointerType === 'touch') {
-        const rect = dom.getBoundingClientRect();
-        const fixedX = Math.min(108, rect.width * 0.18);
-        const fixedY = rect.height - 104;
-        this.joystick.active = true;
-        this.joystick.originX = fixedX;
-        this.joystick.originY = fixedY;
-        this.joystick.knobX = fixedX;
-        this.joystick.knobY = fixedY;
-        this.joystick.vecX = 0;
-        this.joystick.vecZ = 0;
-        this.pointerTarget = null;
-        updateJoystick(e.clientX, e.clientY);
-        this.emitSnapshot();
-      } else {
-        this.joystick.active = false;
+      this.joystick.active = false;
+      if (e.pointerType === 'mouse') {
+        this.touchSteer.active = false;
         updatePointerTarget(e.clientX, e.clientY);
+      } else {
+        this.pointerTarget = null;
+        this.touchSteer.active = true;
+        this.touchSteer.clientX = e.clientX;
+        this.touchSteer.clientY = e.clientY;
       }
     };
 
@@ -947,6 +923,7 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       if (this.status !== 'playing') return;
       if (e.pointerType === 'mouse') {
         this.joystick.active = false;
+        this.touchSteer.active = false;
         if (e.clientY < 56) {
           this.pointerTarget = null;
           return;
@@ -955,8 +932,9 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
         return;
       }
       if (!this.pointerDown || this.activePointerId !== e.pointerId) return;
-      if (this.joystick.active) {
-        updateJoystick(e.clientX, e.clientY);
+      if (this.touchSteer.active) {
+        this.touchSteer.clientX = e.clientX;
+        this.touchSteer.clientY = e.clientY;
       }
     };
 
@@ -970,6 +948,7 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       if (this.activePointerId !== e.pointerId) return;
       this.activePointerId = null;
       this.pointerDown = false;
+      this.touchSteer.active = false;
       if (this.joystick.active) {
         this.joystick.active = false;
         this.joystick.vecX = 0;
@@ -1114,10 +1093,15 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       this.holeVel.y = THREE.MathUtils.lerp(this.holeVel.y, dirZ * maxSpeed, Math.min(1, dt * 12));
       this.hasMoved = true;
       this.steerReticle.visible = false;
-    } else if (this.joystick.active && (Math.abs(this.joystick.vecX) > 0.015 || Math.abs(this.joystick.vecZ) > 0.015)) {
-      this.holeVel.x = THREE.MathUtils.lerp(this.holeVel.x, this.joystick.vecX * maxSpeed, Math.min(1, dt * 13));
-      this.holeVel.y = THREE.MathUtils.lerp(this.holeVel.y, this.joystick.vecZ * maxSpeed, Math.min(1, dt * 13));
-      this.hasMoved = true;
+    } else if (this.touchSteer.active) {
+      const steer = this.touchSteerVector();
+      if (steer) {
+        this.holeVel.x = THREE.MathUtils.lerp(this.holeVel.x, steer.x * maxSpeed, Math.min(1, dt * 14));
+        this.holeVel.y = THREE.MathUtils.lerp(this.holeVel.y, steer.z * maxSpeed, Math.min(1, dt * 14));
+        this.hasMoved = true;
+      } else {
+        this.holeVel.multiplyScalar(Math.exp(-dt * 16));
+      }
       this.steerReticle.visible = false;
     } else if (this.pointerTarget) {
       const dx = this.pointerTarget.x - this.holePos.x;
@@ -1151,6 +1135,40 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     const limit = Math.max(2, this.level.arenaHalfSize - this.holeRadius - 0.15);
     this.holePos.x = THREE.MathUtils.clamp(this.holePos.x, -limit, limit);
     this.holePos.y = THREE.MathUtils.clamp(this.holePos.y, -limit, limit);
+  }
+
+  /** Steer from the finger relative to the hole's on-screen position. */
+  private touchSteerVector(): { x: number; z: number } | null {
+    const dom = this.renderer.domElement;
+    const rect = dom.getBoundingClientRect();
+    this.tmpVec3.set(this.holePos.x, 0.05, this.holePos.y);
+    this.tmpVec3.project(this.camera);
+    const holeX = rect.left + (this.tmpVec3.x * 0.5 + 0.5) * rect.width;
+    const holeY = rect.top + (-this.tmpVec3.y * 0.5 + 0.5) * rect.height;
+    const dx = this.touchSteer.clientX - holeX;
+    const dy = this.touchSteer.clientY - holeY;
+    const dist = Math.hypot(dx, dy);
+    const deadzone = 28;
+    if (dist <= deadzone) return null;
+
+    this.camera.updateMatrixWorld();
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const towardCamera = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 2);
+    right.y = 0;
+    towardCamera.y = 0;
+    if (right.lengthSq() < 1e-6 || towardCamera.lengthSq() < 1e-6) return null;
+    right.normalize();
+    towardCamera.normalize();
+
+    const worldX = right.x * dx + towardCamera.x * dy;
+    const worldZ = right.z * dx + towardCamera.z * dy;
+    const worldLen = Math.hypot(worldX, worldZ);
+    if (worldLen < 1e-5) return null;
+
+    const reach = Math.min(120, Math.max(72, Math.min(rect.width, rect.height) * 0.16));
+    const lin = Math.min(1, (dist - deadzone) / reach);
+    const mag = lin * (0.4 + 0.6 * lin);
+    return { x: (worldX / worldLen) * mag, z: (worldZ / worldLen) * mag };
   }
 
   private updateTimers(dt: number): void {
@@ -1363,6 +1381,7 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     this.status = 'won';
     this.pointerDown = false;
     this.pointerTarget = null;
+    this.touchSteer.active = false;
     this.steerReticle.visible = false;
 
     const [t3, t2] = this.level.starTimeSeconds;

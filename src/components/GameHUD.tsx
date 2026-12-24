@@ -171,7 +171,7 @@ export const GameHUD: React.FC<Props> = ({
 
       {/* Subtle control hint fades immediately on first touch/move */}
       {snapshot.status === 'playing' && !snapshot.hasMoved && (
-        <div className="controls-hint">Sleep met je duim of muis</div>
+        <div className="controls-hint">Raak aan naast de cirkel, hij volgt je vinger</div>
       )}
     </div>
   );
