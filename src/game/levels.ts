@@ -163,6 +163,36 @@ class LevelBuilder {
     return this;
   }
 
+  /** Fill open floor with tall stacks, keeping spawn and existing piles clear. */
+  public fillDenseField(arenaHalf: number, spacing: number, stacksList: PropKind[][], seed: number): this {
+    const occupied: Array<[number, number]> = [];
+    for (const placement of this.placements) {
+      occupied.push([placement.x, placement.z]);
+    }
+    const limit = arenaHalf - 2.6;
+    let n = 0;
+    for (let x = -limit; x <= limit + 0.01; x += spacing) {
+      for (let z = -limit; z <= limit + 0.01; z += spacing) {
+        const jx = x + ((((n * 17 + seed) % 9) - 4) * 0.07);
+        const jz = z + ((((n * 13 + seed * 3) % 9) - 4) * 0.07);
+        n++;
+        if (Math.hypot(jx, jz) < 3.5) continue;
+        if (Math.abs(jx) > limit || Math.abs(jz) > limit) continue;
+        let blocked = false;
+        for (const [ox, oz] of occupied) {
+          if (Math.hypot(jx - ox, jz - oz) < spacing * 0.78) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) continue;
+        this.stack(jx, jz, stacksList[n % stacksList.length], true);
+        occupied.push([jx, jz]);
+      }
+    }
+    return this;
+  }
+
   /** Scatter extra filler stacks in a ring at raw world radius */
   public scatterRing(radius: number, count: number, phase: number, stacksList: PropKind[][]): this {
     for (let i = 0; i < count; i++) {
@@ -284,6 +314,15 @@ function createLevel1(): LevelDef {
     ['plate', 'plate', 'plate', 'mug'],
     ['berry_crate', 'berry_crate'],
   ]);
+  b.ringStacks(0, 0, 4.3, 8, ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'plate', 'plate'], true);
+  b.fillDenseField(28, 3.55, [
+    ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
+    ['plate', 'plate', 'plate', 'plate', 'plate', 'plate', 'mug'],
+    ['sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube'],
+    ['bread', 'bread', 'bread', 'bread', 'bread', 'mug'],
+    ['berry_crate', 'berry_crate', 'berry_crate', 'bread', 'plate'],
+    ['plate', 'plate', 'plate', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
+  ], 3);
 
   return {
     id: 1,
@@ -292,7 +331,7 @@ function createLevel1(): LevelDef {
     arenaHalfSize: 28,
     startRadius: 0.90,
     maxRadius: 2.75,
-    tierXp: [0, 150, 380, 720, 1180],
+    tierXp: [0, 480, 1220, 2300, 3780],
     tierRadii: [0.90, 1.30, 1.72, 2.22, 2.75],
     starTimeSeconds: [110, 175],
     theme: {
@@ -366,6 +405,14 @@ function createLevel2(): LevelDef {
     ['toy_car', 'wood_block'],
     ['gift_box', 'marble'],
   ]);
+  b.ringStacks(0, 0, 4.4, 8, ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'], true);
+  b.fillDenseField(30, 3.7, [
+    ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
+    ['domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino'],
+    ['gift_box', 'gift_box', 'gift_box', 'wood_block', 'wood_block', 'marble'],
+    ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'toy_car'],
+    ['marble', 'marble', 'marble', 'wood_block', 'wood_block', 'wood_block', 'wood_block'],
+  ], 7);
 
   return {
     id: 2,
@@ -374,7 +421,7 @@ function createLevel2(): LevelDef {
     arenaHalfSize: 30,
     startRadius: 0.90,
     maxRadius: 2.95,
-    tierXp: [0, 170, 450, 880, 1420],
+    tierXp: [0, 610, 1620, 3170, 5110],
     tierRadii: [0.90, 1.34, 1.78, 2.36, 2.95],
     starTimeSeconds: [125, 195],
     theme: {
@@ -449,6 +496,15 @@ function createLevel3(): LevelDef {
     ['cheese_wheel', 'market_crate'],
     ['barrel', 'market_crate'],
   ]);
+  b.ringStacks(0, 0, 4.5, 8, ['market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'apple'], true);
+  b.fillDenseField(32, 3.85, [
+    ['market_crate', 'market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'orange'],
+    ['market_crate', 'market_crate', 'market_crate', 'watermelon', 'apple', 'apple'],
+    ['hay_bale', 'hay_bale', 'hay_bale', 'hay_bale', 'orange', 'orange'],
+    ['barrel', 'barrel', 'barrel', 'market_crate', 'watermelon'],
+    ['cheese_wheel', 'cheese_wheel', 'cheese_wheel', 'market_crate', 'apple', 'apple'],
+    ['orange', 'orange', 'orange', 'orange', 'orange', 'market_crate', 'market_crate'],
+  ], 11);
 
   return {
     id: 3,
@@ -457,7 +513,7 @@ function createLevel3(): LevelDef {
     arenaHalfSize: 32,
     startRadius: 0.90,
     maxRadius: 3.30,
-    tierXp: [0, 175, 460, 900, 1480, 2120],
+    tierXp: [0, 880, 2300, 4500, 7400, 10600],
     tierRadii: [0.90, 1.34, 1.80, 2.30, 2.82, 3.30],
     starTimeSeconds: [145, 225],
     theme: {
@@ -532,6 +588,14 @@ function createLevel4(): LevelDef {
     ['pallet', 'pallet', 'cinderblock'],
     ['pallet', 'oil_drum'],
   ]);
+  b.ringStacks(0, 0, 4.5, 8, ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'], true);
+  b.fillDenseField(33, 3.8, [
+    ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick'],
+    ['cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'brick'],
+    ['pallet', 'pallet', 'pallet', 'brick', 'brick', 'brick', 'brick'],
+    ['pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'cinderblock'],
+    ['oil_drum', 'oil_drum', 'oil_drum', 'pallet', 'brick', 'brick'],
+  ], 19);
 
   return {
     id: 4,
@@ -540,7 +604,7 @@ function createLevel4(): LevelDef {
     arenaHalfSize: 33,
     startRadius: 0.90,
     maxRadius: 3.45,
-    tierXp: [0, 185, 490, 980, 1620, 2320],
+    tierXp: [0, 890, 2350, 4700, 7780, 11140],
     tierRadii: [0.90, 1.36, 1.82, 2.36, 2.92, 3.45],
     starTimeSeconds: [155, 240],
     theme: {
@@ -616,6 +680,14 @@ function createLevel5(): LevelDef {
     ['hedge', 'marble_block'],
     ['banquet_table', 'marble_block'],
   ]);
+  b.ringStacks(0, 0, 4.6, 8, ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'], true);
+  b.fillDenseField(34, 3.6, [
+    ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'],
+    ['column_drum', 'column_drum', 'column_drum', 'column_drum', 'column_drum', 'amphora'],
+    ['hedge', 'hedge', 'hedge', 'hedge', 'marble_block', 'marble_block', 'amphora'],
+    ['marble_block', 'marble_block', 'marble_block', 'amphora', 'amphora', 'column_drum'],
+    ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'column_drum', 'amphora'],
+  ], 23);
 
   return {
     id: 5,
@@ -624,7 +696,7 @@ function createLevel5(): LevelDef {
     arenaHalfSize: 34,
     startRadius: 0.90,
     maxRadius: 3.55,
-    tierXp: [0, 195, 520, 1040, 1720, 2480],
+    tierXp: [0, 1400, 3730, 7460, 12340, 17800],
     tierRadii: [0.90, 1.38, 1.86, 2.42, 3.00, 3.55],
     starTimeSeconds: [170, 260],
     theme: {

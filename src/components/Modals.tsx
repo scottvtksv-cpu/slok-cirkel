@@ -33,7 +33,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({ level, onPlay, onOpe
             <span className="step-num">1</span>
             <div>
               <strong>Laat stapels vallen</strong>
-              <span>Sleep met muis/touch of gebruik WASD</span>
+              <span>Raak aan naast de cirkel, of gebruik de muis</span>
             </div>
           </div>
           <div className="howto-step">
