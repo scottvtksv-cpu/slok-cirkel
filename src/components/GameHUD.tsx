@@ -72,6 +72,12 @@ export const GameHUD: React.FC<Props> = ({
               </div>
             );
           })}
+          {snapshot.bombsRemaining > 0 && (
+            <div className="target-chip bomb-chip" title="Als een bom in de cirkel valt, begint het level opnieuw">
+              <span className="bomb-chip-mark">BOM</span>
+              <span className="target-count">{snapshot.bombsRemaining}</span>
+            </div>
+          )}
         </div>
 
         {/* Right: Minimal Size Pill + Fullscreen / Restart / Mute */}
@@ -144,7 +150,7 @@ export const GameHUD: React.FC<Props> = ({
       {/* Too-Big Feedback Banner */}
       {snapshot.tooBigMessage && (
         <div className="toobig-toast">
-          <Lock size={15} />
+          {!snapshot.tooBigMessage.startsWith('Een bom') && <Lock size={15} />}
           <span>{snapshot.tooBigMessage}</span>
         </div>
       )}

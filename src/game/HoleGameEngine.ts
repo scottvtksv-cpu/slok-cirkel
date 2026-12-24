@@ -826,6 +826,21 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       this.levelGroup.add(halo);
       entity.haloRing = halo;
       entity.haloMat = haloMat;
+    } else if (kind === 'bomb') {
+      const haloGeo = new THREE.RingGeometry(0.62, 0.82, 28);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: '#ef4444',
+        transparent: true,
+        opacity: 0.8,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.set(x, 0.03, z);
+      this.levelGroup.add(halo);
+      entity.haloRing = halo;
+      entity.haloMat = haloMat;
     }
 
     this.props.push(entity);
@@ -1241,6 +1256,12 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
           }
         }
 
+        // A bomb that drops into the hole restarts the level immediately
+        if (prop.kind === 'bomb' && prop.fallingIntoHole && body.position.y < 0.2) {
+          this.failFromBomb(prop);
+          return;
+        }
+
         // Check swallow threshold deep inside the pit
         if (body.position.y < -2.1 - prop.spec.height * 0.35) {
           this.handleSwallow(prop);
@@ -1275,7 +1296,22 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     }
   }
 
+  private failFromBomb(prop: PropEntity): void {
+    if (this.status !== 'playing' || prop.swallowed) return;
+    prop.swallowed = true;
+    soundEngine.playBomb();
+    this.vibrate([40, 50, 90]);
+    this.restartLevel();
+    this.tooBigMessage = 'Een bom viel in de cirkel. Het level begint opnieuw.';
+    this.tooBigTimer = 2.8;
+    this.emitSnapshot();
+  }
+
   private handleSwallow(prop: PropEntity): void {
+    if (prop.kind === 'bomb') {
+      this.failFromBomb(prop);
+      return;
+    }
     prop.swallowed = true;
     this.world.removeBody(prop.body);
     this.levelGroup.remove(prop.mesh);
@@ -1505,6 +1541,9 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
         prop.haloRing.position.set(prop.body.position.x, 0.028, prop.body.position.z);
         prop.haloRing.scale.setScalar(pulse);
         prop.haloRing.visible = !prop.fallingIntoHole && prop.body.position.y < prop.spec.height * 1.4 + 2.5;
+      } else if (prop.kind === 'bomb' && prop.haloRing) {
+        prop.haloRing.position.set(prop.body.position.x, 0.03, prop.body.position.z);
+        prop.haloRing.visible = !prop.fallingIntoHole;
       }
     }
   }
@@ -1676,6 +1715,7 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       tierProgress: this.tierProgress,
       swallowedCount: this.swallowedCount,
       totalProps: this.level.placements.length,
+      bombsRemaining: this.props.filter((prop) => prop.kind === 'bomb' && !prop.swallowed).length,
       elapsedSeconds: this.elapsedSeconds,
       targets,
       offscreenHints: this.computeOffscreenHints(),

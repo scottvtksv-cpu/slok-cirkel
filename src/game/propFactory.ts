@@ -576,6 +576,18 @@ export const PROP_SPECS: Record<PropKind, PropSpec> = {
     xp: 135,
     accentColor: '#f59e0b',
   },
+  bomb: {
+    kind: 'bomb',
+    label: 'Bom',
+    fitRadius: 0.72,
+    height: 0.92,
+    shape: 'sphere',
+    size: [0.46, 0.92, 0.46],
+    mass: 2.4,
+    points: 0,
+    xp: 0,
+    accentColor: '#ef4444',
+  },
   palace_fountain: {
     kind: 'palace_fountain',
     label: 'Paleisfontein',
@@ -1175,6 +1187,17 @@ export function createPropMesh(kind: PropKind, variant = 0): THREE.Group {
         addPart(g, new THREE.SphereGeometry(0.11, 10, 10), brightGold, Math.cos(a) * 0.54, 1.06, Math.sin(a) * 0.54);
       }
       addPart(g, new THREE.OctahedronGeometry(0.32), mat('#ef4444', 0.18, 0.3), 0, 0.76, 0);
+      break;
+    }
+
+    case 'bomb': {
+      const shell = mat('#1f2937', 0.38, 0.35);
+      const band = mat('#ef4444', 0.4, 0.2);
+      const fuse = mat('#f59e0b', 0.45, 0.1);
+      addPart(g, new THREE.SphereGeometry(0.46, 18, 14), shell, 0, 0, 0);
+      addPart(g, new THREE.TorusGeometry(0.40, 0.055, 8, 20), band, 0, 0.02, 0, Math.PI / 2, 0, 0);
+      addPart(g, new THREE.CylinderGeometry(0.035, 0.045, 0.28, 8), fuse, 0.08, 0.52, 0, 0, 0, -0.45);
+      addPart(g, new THREE.SphereGeometry(0.07, 10, 8), mat('#fde68a', 0.3, 0.1), 0.16, 0.66, 0);
       break;
     }
 
