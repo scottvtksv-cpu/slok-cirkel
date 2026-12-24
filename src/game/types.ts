@@ -51,7 +51,8 @@ export type PropKind =
   | 'treasure_chest'
   | 'marble_column'
   | 'golden_statue'
-  | 'palace_fountain';
+  | 'palace_fountain'
+  | 'bomb';
 
 export interface PropSpec {
   kind: PropKind;
@@ -170,6 +171,7 @@ export interface GameSnapshot {
   tierProgress: number; // 0..1 within current tier
   swallowedCount: number;
   totalProps: number;
+  bombsRemaining: number;
   elapsedSeconds: number;
   targets: TargetProgress[];
   offscreenHints: OffscreenTargetHint[];

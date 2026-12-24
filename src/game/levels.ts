@@ -681,7 +681,7 @@ function createLevel5(): LevelDef {
     ['banquet_table', 'marble_block'],
   ]);
   b.ringStacks(0, 0, 4.6, 8, ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'], true);
-  b.fillDenseField(34, 3.6, [
+  b.fillDenseField(34, 4.15, [
     ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'],
     ['column_drum', 'column_drum', 'column_drum', 'column_drum', 'column_drum', 'amphora'],
     ['hedge', 'hedge', 'hedge', 'hedge', 'marble_block', 'marble_block', 'amphora'],
@@ -717,10 +717,278 @@ function createLevel5(): LevelDef {
   };
 }
 
+function themeLevel(
+  id: number,
+  name: string,
+  subtitle: string,
+  arenaHalfSize: number,
+  maxRadius: number,
+  tierXp: number[],
+  tierRadii: number[],
+  starTimeSeconds: [number, number],
+  theme: LevelDef['theme'],
+  b: LevelBuilder
+): LevelDef {
+  return {
+    id,
+    name,
+    subtitle,
+    arenaHalfSize,
+    startRadius: 0.9,
+    maxRadius,
+    tierXp,
+    tierRadii,
+    starTimeSeconds,
+    theme,
+    targets: buildTargets(b.placements),
+    placements: b.placements,
+  };
+}
+
+function createLevel6(): LevelDef {
+  const b = new LevelBuilder();
+  b.stack(-3.2, -1.8, ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', { kind: 'donut', isTarget: true }]);
+  b.stack(3.2, -1.6, ['plate', 'plate', 'plate', 'plate', { kind: 'croissant', isTarget: true }]);
+  b.stack(-2.8, 2.8, ['sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube']);
+  b.stack(2.9, 2.6, ['macaron', 'macaron', 'macaron', 'macaron', { kind: 'donut', isTarget: true }]);
+  b.pyramid(-8.2, -7.4, 4, 'sugar_cube', 0.4);
+  b.stack(-6.4, -4.2, ['plate', 'plate', 'plate', 'plate', 'mug', { kind: 'croissant', isTarget: true }]);
+  b.stack(7.4, -6.2, ['bread', 'bread', 'bread', 'bread', { kind: 'donut', isTarget: true }]);
+  b.stack(8.6, 3.4, ['berry_crate', { kind: 'teapot', isTarget: true }]);
+  b.stack(-7.2, 6.8, ['berry_crate', 'berry_crate', { kind: 'teapot', isTarget: true }]);
+  b.add('wedding_cake', 8.2, 8.0, { isTarget: true });
+  b.ringStacks(8.2, 8.0, 3.2, 6, ['macaron', 'macaron', 'macaron', 'macaron']);
+  b.ringStacks(0, 0, 4.3, 8, ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'plate'], true);
+  b.fillDenseField(29, 3.6, [
+    ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
+    ['plate', 'plate', 'plate', 'plate', 'plate', 'mug'],
+    ['sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube'],
+    ['bread', 'bread', 'bread', 'bread', 'mug'],
+    ['berry_crate', 'berry_crate', 'plate', 'macaron'],
+  ], 31);
+  return themeLevel(
+    6,
+    'De Snoepwinkel',
+    'Slok donuts, croissants en theepotten op voor de grote bruidstaart',
+    29,
+    2.85,
+    [0, 520, 1400, 2800, 4600],
+    [0.9, 1.32, 1.76, 2.28, 2.85],
+    [120, 190],
+    {
+      skyColor: '#fce7f3',
+      fogColor: '#fbcfe8',
+      floorPrimary: '#fff1f2',
+      floorSecondary: '#fecdd3',
+      floorAccent: '#fb7185',
+      floorPattern: 'checkered',
+      borderColor: '#e11d48',
+      rimColor: '#f43f5e',
+      rimGlow: '#fb7185',
+      ambientIntensity: 0.74,
+      sunColor: '#fff1f2',
+    },
+    b
+  );
+}
+
+function createLevel7(): LevelDef {
+  const b = new LevelBuilder();
+  b.stack(-3.2, -2.0, ['wood_block', 'wood_block', 'wood_block', { kind: 'star_block', isTarget: true }]);
+  b.stack(3.3, -2.2, ['wood_block', 'wood_block', 'wood_block', 'marble']);
+  b.stack(-3.0, 3.0, ['domino', 'domino', 'domino', 'domino', 'marble']);
+  b.stack(3.2, 2.8, ['plank', 'plank', 'plank', 'plank']);
+  b.jengaTower(-8.0, -7.0, 5, { kind: 'star_block', isTarget: true });
+  b.stack(8.4, -7.6, ['gift_box', 'gift_box', { kind: 'gift_box', isTarget: true }]);
+  b.add('toy_rocket', 9.4, -3.2, { isTarget: true });
+  b.add('toy_rocket', -9.2, 3.4, { isTarget: true });
+  b.stack(-5.4, 8.2, ['gift_box', { kind: 'gift_box', isTarget: true }]);
+  b.pyramid(-7.6, 7.4, 3, 'wood_block', 0.72, 'star_block');
+  b.add('giant_robot', 8.6, 7.8, { isTarget: true, rotY: -0.5 });
+  b.ringStacks(0, 0, 4.4, 8, ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'], true);
+  b.fillDenseField(30, 3.7, [
+    ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
+    ['domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino'],
+    ['gift_box', 'gift_box', 'wood_block', 'wood_block', 'marble'],
+    ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'toy_car'],
+  ], 37);
+  return themeLevel(
+    7,
+    'De Zolder',
+    'Ruim blokken en cadeaus op tot de reuzenrobot in de cirkel past',
+    30,
+    3.05,
+    [0, 640, 1700, 3400, 5600],
+    [0.9, 1.34, 1.8, 2.4, 3.05],
+    [130, 205],
+    {
+      skyColor: '#ffedd5',
+      fogColor: '#fed7aa',
+      floorPrimary: '#f5e6d3',
+      floorSecondary: '#e7d3b5',
+      floorAccent: '#d6a56c',
+      floorPattern: 'planks',
+      borderColor: '#c2410c',
+      rimColor: '#ea580c',
+      rimGlow: '#fb923c',
+      ambientIntensity: 0.72,
+      sunColor: '#fff7ed',
+    },
+    b
+  );
+}
+
+function createLevel8(): LevelDef {
+  const b = new LevelBuilder();
+  b.stack(-3.2, -2.0, ['market_crate', 'market_crate', 'orange', { kind: 'apple', isTarget: true }]);
+  b.stack(3.4, -1.8, ['market_crate', 'market_crate', 'apple', 'apple']);
+  b.stack(-3.0, 3.0, ['market_crate', 'watermelon']);
+  b.stack(3.2, 2.8, ['market_crate', 'market_crate', { kind: 'apple', isTarget: true }]);
+  b.pyramid(-8.6, -8.0, 3, 'market_crate', 0.98, 'apple');
+  b.stack(-6.2, -3.4, ['hay_bale', 'hay_bale', { kind: 'milk_can', isTarget: true }]);
+  b.stack(7.6, -8.0, ['cheese_wheel', { kind: 'cheese_wheel', isTarget: true }]);
+  b.stack(9.4, -2.2, ['barrel', { kind: 'milk_can', isTarget: true }]);
+  b.add('giant_pumpkin', -8.6, 8.0, { isTarget: true });
+  b.add('mini_tractor', 9.0, 8.2, { isTarget: true, rotY: -0.6 });
+  b.ringStacks(0, 0, 4.5, 8, ['market_crate', 'market_crate', 'orange', 'orange', 'apple'], true);
+  b.fillDenseField(32, 3.8, [
+    ['market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'apple'],
+    ['hay_bale', 'hay_bale', 'hay_bale', 'orange'],
+    ['barrel', 'barrel', 'market_crate', 'watermelon'],
+    ['cheese_wheel', 'cheese_wheel', 'market_crate', 'apple'],
+  ], 41);
+  return themeLevel(
+    8,
+    'De Kas',
+    'Verzamel appels, kaas en de pompoen voordat de tractor past',
+    32,
+    3.35,
+    [0, 900, 2400, 4800, 7800, 11200],
+    [0.9, 1.34, 1.82, 2.34, 2.86, 3.35],
+    [150, 230],
+    {
+      skyColor: '#dcfce7',
+      fogColor: '#bbf7d0',
+      floorPrimary: '#ecfccb',
+      floorSecondary: '#d9f99d',
+      floorAccent: '#84cc16',
+      floorPattern: 'cobble',
+      borderColor: '#4d7c0f',
+      rimColor: '#65a30d',
+      rimGlow: '#a3e635',
+      ambientIntensity: 0.74,
+      sunColor: '#f7fee7',
+    },
+    b
+  );
+}
+
+function createLevel9(): LevelDef {
+  const b = new LevelBuilder();
+  b.stack(-3.2, -2.0, ['brick', 'brick', 'brick', 'brick', { kind: 'cone', isTarget: true }]);
+  b.stack(3.4, -1.8, ['cinderblock', 'cinderblock', 'brick']);
+  b.stack(-3.0, 3.0, ['pipe', 'pipe', 'pipe', 'pipe']);
+  b.stack(3.2, 3.0, ['cinderblock', 'cinderblock', { kind: 'cone', isTarget: true }]);
+  b.wall(-8.4, -7.6, 4, 4, 'brick', 0.74, 0.15);
+  b.stack(-5.4, -8.4, ['pallet', { kind: 'oil_drum', isTarget: true }]);
+  b.stack(5.8, -8.6, ['pallet', { kind: 'toolbox', isTarget: true }]);
+  b.add('concrete_mixer', 9.0, -7.8, { isTarget: true, rotY: 0.5 });
+  b.stack(-5.0, 7.8, ['pallet', { kind: 'toolbox', isTarget: true }]);
+  b.stack(-10.2, 4.0, ['pallet', { kind: 'oil_drum', isTarget: true }]);
+  b.add('excavator', 9.2, 8.4, { isTarget: true, rotY: -0.8 });
+  b.ringStacks(0, 0, 4.5, 8, ['brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'], true);
+  b.fillDenseField(33, 3.8, [
+    ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick'],
+    ['cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'brick'],
+    ['pallet', 'pallet', 'brick', 'brick', 'brick'],
+    ['pipe', 'pipe', 'pipe', 'pipe', 'cinderblock'],
+    ['oil_drum', 'pallet', 'brick', 'brick'],
+  ], 47);
+  return themeLevel(
+    9,
+    'De Havenwerf',
+    'Ruim de werf leeg en groei tot de graafmachine in de cirkel past',
+    33,
+    3.5,
+    [0, 920, 2500, 5000, 8200, 11800],
+    [0.9, 1.36, 1.84, 2.4, 2.96, 3.5],
+    [160, 245],
+    {
+      skyColor: '#e0f2fe',
+      fogColor: '#bae6fd',
+      floorPrimary: '#94a3b8',
+      floorSecondary: '#64748b',
+      floorAccent: '#38bdf8',
+      floorPattern: 'asphalt',
+      borderColor: '#0369a1',
+      rimColor: '#0284c7',
+      rimGlow: '#38bdf8',
+      ambientIntensity: 0.7,
+      sunColor: '#f8fafc',
+    },
+    b
+  );
+}
+
+function createLevel10(): LevelDef {
+  const b = new LevelBuilder();
+  b.stack(-3.3, -2.0, ['marble_block', 'marble_block', 'marble_block', { kind: 'goblet', isTarget: true }]);
+  b.stack(3.3, -2.0, ['marble_block', 'amphora', 'amphora', 'goblet']);
+  b.stack(-3.2, 3.2, ['cinderblock', 'cinderblock', 'brick']);
+  b.stack(3.4, 3.2, ['marble_block', 'marble_block', { kind: 'goblet', isTarget: true }]);
+  b.add('marble_column', -9.6, -8.4, { isTarget: true });
+  b.stack(-6.2, -8.2, ['column_drum', 'column_drum', { kind: 'goblet', isTarget: true }]);
+  b.stack(6.0, -7.4, ['banquet_table', { kind: 'treasure_chest', isTarget: true }]);
+  b.add('golden_statue', 9.2, -8.2, { isTarget: true, rotY: 0.3 });
+  b.stack(-6.0, 8.4, ['banquet_table', { kind: 'treasure_chest', isTarget: true }]);
+  b.add('marble_column', -9.6, 8.4, { isTarget: true });
+  b.add('palace_fountain', 9.0, 8.6, { isTarget: true });
+  b.add('bomb', -12.5, 2.4);
+  b.add('bomb', 13.2, -4.6);
+  b.add('bomb', 1.8, 14.2);
+  b.ringStacks(0, 0, 4.6, 8, ['marble_block', 'marble_block', 'marble_block', 'amphora'], true);
+  b.fillDenseField(34, 3.9, [
+    ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'],
+    ['brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'],
+    ['column_drum', 'column_drum', 'column_drum', 'amphora'],
+    ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
+    ['market_crate', 'market_crate', 'orange', 'apple'],
+  ], 53);
+  return themeLevel(
+    10,
+    'De Kruitkelder',
+    'Slok de schatten op, maar laat geen van de drie bommen in de cirkel vallen',
+    34,
+    3.6,
+    [0, 1100, 3000, 6000, 9800, 14000],
+    [0.9, 1.38, 1.88, 2.46, 3.04, 3.6],
+    [180, 270],
+    {
+      skyColor: '#1e1b4b',
+      fogColor: '#312e81',
+      floorPrimary: '#334155',
+      floorSecondary: '#1e293b',
+      floorAccent: '#f97316',
+      floorPattern: 'asphalt',
+      borderColor: '#f97316',
+      rimColor: '#ef4444',
+      rimGlow: '#fb7185',
+      ambientIntensity: 0.62,
+      sunColor: '#fde68a',
+    },
+    b
+  );
+}
+
 export const LEVELS: LevelDef[] = [
   createLevel1(),
   createLevel2(),
   createLevel3(),
   createLevel4(),
   createLevel5(),
+  createLevel6(),
+  createLevel7(),
+  createLevel8(),
+  createLevel9(),
+  createLevel10(),
 ];
