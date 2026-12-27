@@ -308,7 +308,7 @@ export class HoleGameEngine {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 160);
+    this.camera = new THREE.PerspectiveCamera(46, width / height, 0.5, 220);
     this.camera.position.set(0, 15, 12);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -514,7 +514,7 @@ export class HoleGameEngine {
     // Theme lighting & environment
     const theme = level.theme;
     this.scene.background = new THREE.Color(theme.skyColor);
-    this.scene.fog = new THREE.Fog(theme.fogColor, 55, 135);
+    this.scene.fog = new THREE.Fog(theme.fogColor, 62, 155);
 
     const hemi = new THREE.HemisphereLight('#ffffff', theme.floorSecondary, theme.ambientIntensity);
     this.levelGroup.add(hemi);
@@ -779,6 +779,11 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     const mesh = createPropMesh(kind, variant);
     mesh.position.set(x, y, z);
     mesh.rotation.y = rotY;
+    if (!isTarget && spec.fitRadius < 0.7) {
+      mesh.traverse((child) => {
+        if (child instanceof THREE.Mesh) child.castShadow = false;
+      });
+    }
     this.levelGroup.add(mesh);
 
     const entity: PropEntity = {
@@ -1615,8 +1620,8 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     const aspect = this.camera.aspect || 1;
     const portraitBoost = aspect < 0.9 ? THREE.MathUtils.clamp(0.95 / aspect, 1, 1.52) : 1;
     const zoomFactor = (1 + (this.holeRadius - 0.9) * 0.56) * portraitBoost;
-    const height = 13.5 * zoomFactor;
-    const zOffset = 10.8 * zoomFactor;
+    const height = 16.4 * zoomFactor;
+    const zOffset = 13.2 * zoomFactor;
 
     let desiredX = this.holePos.x;
     let desiredZ = this.holePos.y + zOffset;
