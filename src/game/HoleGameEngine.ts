@@ -308,7 +308,6 @@ export class HoleGameEngine {
   // Loop
   private rafId = 0;
   private lastTime = 0;
-  private physicsAccumulator = 0;
   private hudEmitAccum = 0;
   private disposed = false;
 
@@ -1070,7 +1069,9 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this.loop);
 
-    const rawDt = Math.min((now - this.lastTime) / 1000, 0.05);
+    // Keep movement and falling on the real clock. A low frame rate must not
+    // turn the hole and the cascade into slow motion.
+    const rawDt = Math.min(Math.max((now - this.lastTime) / 1000, 0), 0.1);
     this.lastTime = now;
 
     if (this.status === 'playing') {
@@ -1093,16 +1094,15 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
 
     this.syncPhysicsBodies();
 
-    // Fixed-step physics
-    this.physicsAccumulator = Math.min(this.physicsAccumulator + rawDt, FIXED_DT * 2);
-    let substeps = 0;
-    while (this.physicsAccumulator >= FIXED_DT && substeps < 2) {
-      if (this.status === 'playing' || this.status === 'won') {
+    // Advance physics by the same real time as movement. Two steps keep the
+    // cost bounded when a frame is late, without dropping into slow motion.
+    if ((this.status === 'playing' || this.status === 'won') && rawDt > 0) {
+      const steps = rawDt > FIXED_DT ? 2 : 1;
+      const stepDt = rawDt / steps;
+      for (let i = 0; i < steps; i++) {
         this.applyHolePhysicsInteraction();
-        this.world.step(FIXED_DT);
+        this.world.step(stepDt);
       }
-      this.physicsAccumulator -= FIXED_DT;
-      substeps++;
     }
 
     this.syncPropMeshes(now / 1000);
