@@ -35,6 +35,15 @@ interface PropEntity {
   fallingIntoHole: boolean;
   swallowed: boolean;
   lastWobbleAt: number;
+  instanceBatch?: number;
+  instanceIndex?: number;
+  bodyActive: boolean;
+}
+
+interface PropInstanceBatch {
+  props: PropEntity[];
+  meshes: THREE.InstancedMesh[];
+  localMatrices: THREE.Matrix4[];
 }
 
 interface BurstParticle {
@@ -233,6 +242,13 @@ export class HoleGameEngine {
 
   // Visual objects
   private levelGroup = new THREE.Group();
+  private instanceBatches: PropInstanceBatch[] = [];
+  private readonly instanceRoot = new THREE.Matrix4();
+  private readonly instancePart = new THREE.Matrix4();
+  private readonly instancePos = new THREE.Vector3();
+  private readonly instanceQuat = new THREE.Quaternion();
+  private readonly instanceScale = new THREE.Vector3(1, 1, 1);
+  private readonly hiddenScale = new THREE.Vector3(0, 0, 0);
   private holeUniforms = {
     uHolePos: { value: new THREE.Vector2(0, 0) },
     uHoleRadius: { value: 0.9 },
@@ -292,7 +308,6 @@ export class HoleGameEngine {
   // Loop
   private rafId = 0;
   private lastTime = 0;
-  private physicsAccumulator = 0;
   private hudEmitAccum = 0;
   private disposed = false;
 
@@ -313,9 +328,10 @@ export class HoleGameEngine {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5));
+    this.renderer.shadowMap.enabled = !coarse;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
 
@@ -456,13 +472,17 @@ export class HoleGameEngine {
     for (const s of this.shockwaves) this.scene.remove(s.mesh);
     this.shockwaves = [];
     this.props = [];
+    this.instanceBatches = [];
 
     // Rebuild physics world cleanly
     this.world = new CANNON.World();
     this.world.gravity.set(0, -24, 0);
     this.world.broadphase = new CANNON.SAPBroadphase(this.world);
     this.world.allowSleep = true;
-    (this.world.solver as CANNON.GSSolver).iterations = 10;
+    // Track only pairs that actually touch. The default table grows with every body pair.
+    this.world.collisionMatrix = new CANNON.ObjectCollisionMatrix() as unknown as CANNON.ArrayCollisionMatrix;
+    this.world.collisionMatrixPrevious = new CANNON.ObjectCollisionMatrix() as unknown as CANNON.ArrayCollisionMatrix;
+    (this.world.solver as CANNON.GSSolver).iterations = 4;
 
     const propGroundContact = new CANNON.ContactMaterial(this.propMaterial, this.groundMaterial, {
       friction: 0.55,
@@ -529,7 +549,7 @@ export class HoleGameEngine {
     sun.shadow.camera.bottom = -shadowExtent;
     sun.shadow.camera.near = 4;
     sun.shadow.camera.far = 130;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.bias = -0.0005;
     this.levelGroup.add(sun);
 
@@ -614,6 +634,8 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     for (const p of level.placements) {
       this.spawnProp(p.kind, p.x, p.y, p.z, p.rotY ?? 0, Boolean(p.isTarget), p.variant ?? 0);
     }
+    this.buildPropInstances();
+    this.syncPhysicsBodies();
 
     this.syncHoleVisuals();
     this.updateCamera(1);
@@ -774,7 +796,6 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     }
     // Start stacks peacefully asleep so tall towers stay rock-steady until approached
     body.sleep();
-    this.world.addBody(body);
 
     const mesh = createPropMesh(kind, variant);
     mesh.position.set(x, y, z);
@@ -796,6 +817,7 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       fallingIntoHole: false,
       swallowed: false,
       lastWobbleAt: 0,
+      bodyActive: false,
     };
 
     if (isTarget) {
@@ -1047,7 +1069,9 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this.loop);
 
-    const rawDt = Math.min((now - this.lastTime) / 1000, 0.05);
+    // Keep movement and falling on the real clock. A low frame rate must not
+    // turn the hole and the cascade into slow motion.
+    const rawDt = Math.min(Math.max((now - this.lastTime) / 1000, 0), 0.1);
     this.lastTime = now;
 
     if (this.status === 'playing') {
@@ -1068,19 +1092,21 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     this.rebuildShaftColliders(this.holeRadius);
     this.positionShaftColliders();
 
-    // Fixed-step physics
-    this.physicsAccumulator += rawDt;
-    let substeps = 0;
-    while (this.physicsAccumulator >= FIXED_DT && substeps < 3) {
-      if (this.status === 'playing' || this.status === 'won') {
+    this.syncPhysicsBodies();
+
+    // Advance physics by the same real time as movement. Two steps keep the
+    // cost bounded when a frame is late, without dropping into slow motion.
+    if ((this.status === 'playing' || this.status === 'won') && rawDt > 0) {
+      const steps = rawDt > FIXED_DT ? 2 : 1;
+      const stepDt = rawDt / steps;
+      for (let i = 0; i < steps; i++) {
         this.applyHolePhysicsInteraction();
-        this.world.step(FIXED_DT);
+        this.world.step(stepDt);
       }
-      this.physicsAccumulator -= FIXED_DT;
-      substeps++;
     }
 
     this.syncPropMeshes(now / 1000);
+    this.syncPropInstances();
     this.syncHoleVisuals();
     this.updateEffects(rawDt);
     this.updateCamera(rawDt);
@@ -1213,12 +1239,15 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     const nowMs = performance.now();
 
     for (const prop of this.props) {
-      if (prop.swallowed) continue;
+      if (prop.swallowed || !prop.bodyActive) continue;
 
       const body = prop.body;
       const dx = body.position.x - hx;
       const dz = body.position.z - hz;
       const dist = Math.hypot(dx, dz);
+      if (!prop.fallingIntoHole && body.sleepState === CANNON.Body.SLEEPING && dist > hr + 6.5) {
+        continue;
+      }
       const canFit = prop.spec.fitRadius <= hr * FIT_RATIO;
 
       // Wake up stacks when hole approaches so gravity cascades naturally
@@ -1318,8 +1347,15 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
       return;
     }
     prop.swallowed = true;
-    this.world.removeBody(prop.body);
-    this.levelGroup.remove(prop.mesh);
+    if (prop.bodyActive) {
+      this.world.removeBody(prop.body);
+      prop.bodyActive = false;
+    }
+    if (prop.instanceIndex !== undefined) {
+      this.hidePropInstance(prop);
+    } else {
+      this.levelGroup.remove(prop.mesh);
+    }
     if (prop.beacon) this.levelGroup.remove(prop.beacon);
     if (prop.haloRing) this.levelGroup.remove(prop.haloRing);
 
@@ -1514,17 +1550,144 @@ if (length(vHoleWorldPos.xz - uHolePos) < uHoleRadius) discard;`
     });
   }
 
-  private syncPropMeshes(timeSec: number): void {
-    const hr = this.holeRadius;
+  private syncPhysicsBodies(): void {
+    const hx = this.holePos.x;
+    const hz = this.holePos.y;
+    const enterR = this.holeRadius + 4.2;
+    const exitR = enterR + 2.2;
     for (const prop of this.props) {
       if (prop.swallowed) continue;
-      prop.mesh.position.set(prop.body.position.x, prop.body.position.y, prop.body.position.z);
-      prop.mesh.quaternion.set(
+      const dx = prop.body.position.x - hx;
+      const dz = prop.body.position.z - hz;
+      const dist = Math.hypot(dx, dz);
+      const busy = prop.fallingIntoHole || prop.body.sleepState !== CANNON.Body.SLEEPING;
+      if (!prop.bodyActive && (dist <= enterR || busy)) {
+        this.world.addBody(prop.body);
+        prop.bodyActive = true;
+      } else if (prop.bodyActive && !busy && dist > exitR) {
+        this.world.removeBody(prop.body);
+        prop.body.sleep();
+        prop.bodyActive = false;
+      }
+    }
+  }
+
+  private buildPropInstances(): void {
+    const groups = new Map<string, PropEntity[]>();
+    for (const prop of this.props) {
+      if (prop.isTarget || prop.kind === 'bomb') continue;
+      const signature = prop.mesh.children
+        .map((child) => {
+          const mesh = child as THREE.Mesh;
+          const material = mesh.material as THREE.Material;
+          return `${mesh.geometry?.type ?? 'x'}:${material?.uuid ?? 'x'}`;
+        })
+        .join('|');
+      const key = `${prop.kind}:${signature}`;
+      const list = groups.get(key);
+      if (list) list.push(prop);
+      else groups.set(key, [prop]);
+    }
+
+    for (const props of groups.values()) {
+      if (props.length < 12) continue;
+      const template = props[0].mesh;
+      template.updateMatrixWorld(true);
+      const parts: THREE.Mesh[] = [];
+      template.traverse((child) => {
+        if (child instanceof THREE.Mesh) parts.push(child);
+      });
+      if (parts.length === 0) continue;
+
+      const batchIndex = this.instanceBatches.length;
+      const meshes: THREE.InstancedMesh[] = [];
+      const localMatrices: THREE.Matrix4[] = [];
+      for (const part of parts) {
+        const instanced = new THREE.InstancedMesh(part.geometry, part.material, props.length);
+        instanced.castShadow = part.castShadow;
+        instanced.receiveShadow = part.receiveShadow;
+        instanced.frustumCulled = false;
+        instanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        this.levelGroup.add(instanced);
+        meshes.push(instanced);
+        const local = new THREE.Matrix4();
+        part.updateMatrix();
+        local.copy(part.matrix);
+        localMatrices.push(local);
+      }
+
+      this.instanceBatches.push({ props, meshes, localMatrices });
+      props.forEach((prop, index) => {
+        prop.instanceBatch = batchIndex;
+        prop.instanceIndex = index;
+        this.levelGroup.remove(prop.mesh);
+        this.writePropInstance(prop, false);
+      });
+      for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  private writePropInstance(prop: PropEntity, hidden: boolean): void {
+    if (prop.instanceBatch === undefined || prop.instanceIndex === undefined) return;
+    const batch = this.instanceBatches[prop.instanceBatch];
+    if (!batch) return;
+    if (hidden) {
+      this.instancePos.set(0, -50, 0);
+      this.instanceQuat.identity();
+      this.instanceRoot.compose(this.instancePos, this.instanceQuat, this.hiddenScale);
+    } else {
+      this.instancePos.set(prop.body.position.x, prop.body.position.y, prop.body.position.z);
+      this.instanceQuat.set(
         prop.body.quaternion.x,
         prop.body.quaternion.y,
         prop.body.quaternion.z,
         prop.body.quaternion.w
       );
+      this.instanceRoot.compose(this.instancePos, this.instanceQuat, this.instanceScale);
+    }
+    for (let i = 0; i < batch.meshes.length; i++) {
+      this.instancePart.multiplyMatrices(this.instanceRoot, batch.localMatrices[i]);
+      batch.meshes[i].setMatrixAt(prop.instanceIndex, this.instancePart);
+    }
+  }
+
+  private hidePropInstance(prop: PropEntity): void {
+    this.writePropInstance(prop, true);
+    if (prop.instanceBatch === undefined) return;
+    const batch = this.instanceBatches[prop.instanceBatch];
+    if (!batch) return;
+    for (const mesh of batch.meshes) mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  private syncPropInstances(): void {
+    for (const batch of this.instanceBatches) {
+      let dirty = false;
+      for (const prop of batch.props) {
+        if (prop.swallowed) continue;
+        const asleep = prop.body.sleepState === CANNON.Body.SLEEPING && !prop.fallingIntoHole;
+        if (asleep) continue;
+        this.writePropInstance(prop, false);
+        dirty = true;
+      }
+      if (!dirty) continue;
+      for (const mesh of batch.meshes) mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  private syncPropMeshes(timeSec: number): void {
+    const hr = this.holeRadius;
+    for (const prop of this.props) {
+      if (prop.swallowed) continue;
+      const asleep = prop.body.sleepState === CANNON.Body.SLEEPING && !prop.fallingIntoHole;
+      if (!asleep && prop.instanceIndex === undefined) {
+        prop.mesh.position.set(prop.body.position.x, prop.body.position.y, prop.body.position.z);
+        prop.mesh.quaternion.set(
+          prop.body.quaternion.x,
+          prop.body.quaternion.y,
+          prop.body.quaternion.z,
+          prop.body.quaternion.w
+        );
+      }
 
       if (prop.beacon && prop.beaconMat && prop.haloRing && prop.haloMat) {
         const canFit = prop.spec.fitRadius <= hr * FIT_RATIO;
