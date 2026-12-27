@@ -655,9 +655,9 @@ export function createPropMesh(kind: PropKind, variant = 0): THREE.Group {
 
     case 'macaron': {
       const shellCol = MACARON_COLORS[variant % MACARON_COLORS.length];
-      addPart(g, new THREE.CylinderGeometry(0.32, 0.34, 0.1, 18), mat(shellCol, 0.45), 0, -0.09, 0);
-      addPart(g, new THREE.CylinderGeometry(0.30, 0.30, 0.08, 18), mat('#fffbeb', 0.7), 0, 0, 0);
-      addPart(g, new THREE.CylinderGeometry(0.34, 0.32, 0.1, 18), mat(shellCol, 0.45), 0, 0.09, 0);
+      addPart(g, new THREE.CylinderGeometry(0.32, 0.34, 0.1, 10), mat(shellCol, 0.45), 0, -0.09, 0);
+      addPart(g, new THREE.CylinderGeometry(0.30, 0.30, 0.08, 10), mat('#fffbeb', 0.7), 0, 0, 0);
+      addPart(g, new THREE.CylinderGeometry(0.34, 0.32, 0.1, 10), mat(shellCol, 0.45), 0, 0.09, 0);
       break;
     }
 
@@ -1234,8 +1234,11 @@ export function createPropPhysicsShape(kind: PropKind): CANNON.Shape {
     return new CANNON.Sphere(s.size[0]);
   }
   if (s.shape === 'cylinder') {
-    // Use Cylinder with 12 segments for crisp stacking on flat top/bottom
-    return new CANNON.Cylinder(s.size[0], s.size[0], s.size[1], 12);
+    // Boxes keep stacks stable and cost far less than cylinder contacts in a cascade.
+    if (s.fitRadius < 0.7) {
+      return new CANNON.Box(new CANNON.Vec3(s.size[0], s.size[1] / 2, s.size[0]));
+    }
+    return new CANNON.Cylinder(s.size[0], s.size[0], s.size[1], 8);
   }
   return new CANNON.Box(new CANNON.Vec3(s.size[0] / 2, s.size[1] / 2, s.size[2] / 2));
 }

@@ -373,7 +373,7 @@ function createLevel1(): LevelDef {
     ['berry_crate', 'berry_crate'],
   ]);
   b.ringStacks(0, 0, 4.3, 8, ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'plate', 'plate'], true);
-  b.fillDenseField(28, 3.55, [
+  b.fillDenseField(28, 4.7, [
     ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
     ['plate', 'plate', 'plate', 'plate', 'plate', 'plate', 'mug'],
     ['sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube'],
@@ -381,9 +381,9 @@ function createLevel1(): LevelDef {
     ['berry_crate', 'berry_crate', 'berry_crate', 'bread', 'plate'],
     ['plate', 'plate', 'plate', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
   ], 3);
-  b.cascadeTower(8.2, -6.8, 6, 6, 28, 'macaron', 0.72);
-  b.cascadeTower(-9.4, 7.6, 5, 5, 22, 'sugar_cube', 0.4);
-  b.scatterLoose(28, 160, ['macaron', 'sugar_cube', 'macaron'], 5);
+  b.cascadeTower(8.2, -6.8, 5, 5, 16, 'macaron', 0.72);
+  b.cascadeTower(-9.4, 7.6, 4, 4, 12, 'sugar_cube', 0.4);
+  b.scatterLoose(28, 70, ['macaron', 'sugar_cube', 'macaron'], 5);
 
   return {
     id: 1,
@@ -467,16 +467,16 @@ function createLevel2(): LevelDef {
     ['gift_box', 'marble'],
   ]);
   b.ringStacks(0, 0, 4.4, 8, ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'], true);
-  b.fillDenseField(30, 3.7, [
+  b.fillDenseField(30, 4.8, [
     ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
     ['domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino'],
     ['gift_box', 'gift_box', 'gift_box', 'wood_block', 'wood_block', 'marble'],
     ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'toy_car'],
     ['marble', 'marble', 'marble', 'wood_block', 'wood_block', 'wood_block', 'wood_block'],
   ], 7);
-  b.cascadeTower(8.4, -7.0, 6, 6, 22, 'marble', 0.56);
-  b.cascadeTower(-9.6, 7.8, 4, 4, 16, 'wood_block', 0.78);
-  b.scatterLoose(30, 150, ['marble', 'marble', 'domino'], 8);
+  b.cascadeTower(8.4, -7.0, 5, 5, 14, 'marble', 0.56);
+  b.cascadeTower(-9.6, 7.8, 3, 3, 10, 'wood_block', 0.78);
+  b.scatterLoose(30, 60, ['marble', 'marble', 'domino'], 8);
 
   return {
     id: 2,
@@ -561,7 +561,7 @@ function createLevel3(): LevelDef {
     ['barrel', 'market_crate'],
   ]);
   b.ringStacks(0, 0, 4.5, 8, ['market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'apple'], true);
-  b.fillDenseField(32, 3.85, [
+  b.fillDenseField(32, 4.9, [
     ['market_crate', 'market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'orange'],
     ['market_crate', 'market_crate', 'market_crate', 'watermelon', 'apple', 'apple'],
     ['hay_bale', 'hay_bale', 'hay_bale', 'hay_bale', 'orange', 'orange'],
@@ -569,9 +569,9 @@ function createLevel3(): LevelDef {
     ['cheese_wheel', 'cheese_wheel', 'cheese_wheel', 'market_crate', 'apple', 'apple'],
     ['orange', 'orange', 'orange', 'orange', 'orange', 'market_crate', 'market_crate'],
   ], 11);
-  b.cascadeTower(8.6, -7.2, 6, 6, 22, 'orange', 0.58);
-  b.cascadeTower(-9.8, 8.0, 5, 5, 16, 'apple', 0.6);
-  b.scatterLoose(32, 160, ['orange', 'apple', 'orange'], 12);
+  b.cascadeTower(8.6, -7.2, 5, 5, 14, 'orange', 0.58);
+  b.cascadeTower(-9.8, 8.0, 4, 4, 10, 'apple', 0.6);
+  b.scatterLoose(32, 70, ['orange', 'apple', 'orange'], 12);
 
   return {
     id: 3,
@@ -656,16 +656,16 @@ function createLevel4(): LevelDef {
     ['pallet', 'oil_drum'],
   ]);
   b.ringStacks(0, 0, 4.5, 8, ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'], true);
-  b.fillDenseField(33, 3.8, [
+  b.fillDenseField(33, 4.9, [
     ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick'],
     ['cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'brick'],
     ['pallet', 'pallet', 'pallet', 'brick', 'brick', 'brick', 'brick'],
     ['pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'cinderblock'],
     ['oil_drum', 'oil_drum', 'oil_drum', 'pallet', 'brick', 'brick'],
   ], 19);
-  b.cascadeTower(8.8, -7.2, 5, 5, 22, 'brick', 0.68);
-  b.cascadeTower(-10.0, 8.0, 4, 4, 14, 'cinderblock', 1.04);
-  b.scatterLoose(33, 140, ['brick', 'brick', 'pipe'], 16);
+  b.cascadeTower(8.8, -7.2, 4, 4, 14, 'brick', 0.68);
+  b.cascadeTower(-10.0, 8.0, 3, 3, 10, 'cinderblock', 1.04);
+  b.scatterLoose(33, 55, ['brick', 'brick', 'pipe'], 16);
 
   return {
     id: 4,
@@ -751,16 +751,16 @@ function createLevel5(): LevelDef {
     ['banquet_table', 'marble_block'],
   ]);
   b.ringStacks(0, 0, 4.6, 8, ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'], true);
-  b.fillDenseField(34, 4.15, [
+  b.fillDenseField(34, 5.1, [
     ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'],
     ['column_drum', 'column_drum', 'column_drum', 'column_drum', 'column_drum', 'amphora'],
     ['hedge', 'hedge', 'hedge', 'hedge', 'marble_block', 'marble_block', 'amphora'],
     ['marble_block', 'marble_block', 'marble_block', 'amphora', 'amphora', 'column_drum'],
     ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'column_drum', 'amphora'],
   ], 23);
-  b.cascadeTower(8.8, -7.4, 5, 5, 18, 'amphora', 0.8);
-  b.cascadeTower(-10.0, 8.2, 4, 4, 14, 'marble_block', 0.92);
-  b.scatterLoose(34, 140, ['amphora', 'goblet', 'amphora'], 20);
+  b.cascadeTower(8.8, -7.4, 4, 4, 12, 'amphora', 0.8);
+  b.cascadeTower(-10.0, 8.2, 3, 3, 10, 'marble_block', 0.92);
+  b.scatterLoose(34, 55, ['amphora', 'goblet', 'amphora'], 20);
 
   return {
     id: 5,
@@ -832,16 +832,16 @@ function createLevel6(): LevelDef {
   b.add('wedding_cake', 8.2, 8.0, { isTarget: true });
   b.ringStacks(8.2, 8.0, 3.2, 6, ['macaron', 'macaron', 'macaron', 'macaron']);
   b.ringStacks(0, 0, 4.3, 8, ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'plate'], true);
-  b.fillDenseField(29, 3.6, [
+  b.fillDenseField(29, 4.7, [
     ['macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron', 'macaron'],
     ['plate', 'plate', 'plate', 'plate', 'plate', 'mug'],
     ['sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube', 'sugar_cube'],
     ['bread', 'bread', 'bread', 'bread', 'mug'],
     ['berry_crate', 'berry_crate', 'plate', 'macaron'],
   ], 31);
-  b.cascadeTower(8.2, -6.8, 6, 6, 28, 'macaron', 0.72);
-  b.cascadeTower(-9.4, 7.6, 5, 5, 22, 'sugar_cube', 0.4);
-  b.scatterLoose(29, 160, ['macaron', 'sugar_cube', 'macaron'], 33);
+  b.cascadeTower(8.2, -6.8, 5, 5, 16, 'macaron', 0.72);
+  b.cascadeTower(-9.4, 7.6, 4, 4, 12, 'sugar_cube', 0.4);
+  b.scatterLoose(29, 70, ['macaron', 'sugar_cube', 'macaron'], 33);
   return themeLevel(
     6,
     'De Snoepwinkel',
@@ -882,15 +882,15 @@ function createLevel7(): LevelDef {
   b.pyramid(-7.6, 7.4, 3, 'wood_block', 0.72, 'star_block');
   b.add('giant_robot', 8.6, 7.8, { isTarget: true, rotY: -0.5 });
   b.ringStacks(0, 0, 4.4, 8, ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'], true);
-  b.fillDenseField(30, 3.7, [
+  b.fillDenseField(30, 4.8, [
     ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
     ['domino', 'domino', 'domino', 'domino', 'domino', 'domino', 'domino'],
     ['gift_box', 'gift_box', 'wood_block', 'wood_block', 'marble'],
     ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'toy_car'],
   ], 37);
-  b.cascadeTower(8.4, -7.0, 6, 6, 22, 'marble', 0.56);
-  b.cascadeTower(-9.6, 7.8, 4, 4, 16, 'wood_block', 0.78);
-  b.scatterLoose(30, 150, ['marble', 'marble', 'domino'], 39);
+  b.cascadeTower(8.4, -7.0, 5, 5, 14, 'marble', 0.56);
+  b.cascadeTower(-9.6, 7.8, 3, 3, 10, 'wood_block', 0.78);
+  b.scatterLoose(30, 60, ['marble', 'marble', 'domino'], 39);
   return themeLevel(
     7,
     'De Zolder',
@@ -930,15 +930,15 @@ function createLevel8(): LevelDef {
   b.add('giant_pumpkin', -8.6, 8.0, { isTarget: true });
   b.add('mini_tractor', 9.0, 8.2, { isTarget: true, rotY: -0.6 });
   b.ringStacks(0, 0, 4.5, 8, ['market_crate', 'market_crate', 'orange', 'orange', 'apple'], true);
-  b.fillDenseField(32, 3.8, [
+  b.fillDenseField(32, 4.9, [
     ['market_crate', 'market_crate', 'market_crate', 'orange', 'orange', 'apple'],
     ['hay_bale', 'hay_bale', 'hay_bale', 'orange'],
     ['barrel', 'barrel', 'market_crate', 'watermelon'],
     ['cheese_wheel', 'cheese_wheel', 'market_crate', 'apple'],
   ], 41);
-  b.cascadeTower(8.6, -7.2, 6, 6, 22, 'orange', 0.58);
-  b.cascadeTower(-9.8, 8.0, 5, 5, 16, 'apple', 0.6);
-  b.scatterLoose(32, 160, ['orange', 'apple', 'orange'], 43);
+  b.cascadeTower(8.6, -7.2, 5, 5, 14, 'orange', 0.58);
+  b.cascadeTower(-9.8, 8.0, 4, 4, 10, 'apple', 0.6);
+  b.scatterLoose(32, 70, ['orange', 'apple', 'orange'], 43);
   return themeLevel(
     8,
     'De Kas',
@@ -979,16 +979,16 @@ function createLevel9(): LevelDef {
   b.stack(-10.2, 4.0, ['pallet', { kind: 'oil_drum', isTarget: true }]);
   b.add('excavator', 9.2, 8.4, { isTarget: true, rotY: -0.8 });
   b.ringStacks(0, 0, 4.5, 8, ['brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'], true);
-  b.fillDenseField(33, 3.8, [
+  b.fillDenseField(33, 4.9, [
     ['brick', 'brick', 'brick', 'brick', 'brick', 'brick', 'brick'],
     ['cinderblock', 'cinderblock', 'cinderblock', 'cinderblock', 'brick'],
     ['pallet', 'pallet', 'brick', 'brick', 'brick'],
     ['pipe', 'pipe', 'pipe', 'pipe', 'cinderblock'],
     ['oil_drum', 'pallet', 'brick', 'brick'],
   ], 47);
-  b.cascadeTower(8.8, -7.2, 5, 5, 22, 'brick', 0.68);
-  b.cascadeTower(-10.0, 8.0, 4, 4, 14, 'cinderblock', 1.04);
-  b.scatterLoose(33, 140, ['brick', 'brick', 'pipe'], 49);
+  b.cascadeTower(8.8, -7.2, 4, 4, 14, 'brick', 0.68);
+  b.cascadeTower(-10.0, 8.0, 3, 3, 10, 'cinderblock', 1.04);
+  b.scatterLoose(33, 55, ['brick', 'brick', 'pipe'], 49);
   return themeLevel(
     9,
     'De Havenwerf',
@@ -1032,16 +1032,16 @@ function createLevel10(): LevelDef {
   b.add('bomb', 13.2, -4.6);
   b.add('bomb', 1.8, 14.2);
   b.ringStacks(0, 0, 4.6, 8, ['marble_block', 'marble_block', 'marble_block', 'amphora'], true);
-  b.fillDenseField(34, 3.9, [
+  b.fillDenseField(34, 5.0, [
     ['marble_block', 'marble_block', 'marble_block', 'marble_block', 'amphora'],
     ['brick', 'brick', 'brick', 'brick', 'brick', 'cinderblock'],
     ['column_drum', 'column_drum', 'column_drum', 'amphora'],
     ['wood_block', 'wood_block', 'wood_block', 'wood_block', 'marble'],
     ['market_crate', 'market_crate', 'orange', 'apple'],
   ], 53);
-  b.cascadeTower(8.8, -7.4, 5, 5, 18, 'amphora', 0.8);
-  b.cascadeTower(-10.0, 8.2, 4, 4, 14, 'marble_block', 0.92);
-  b.scatterLoose(34, 140, ['amphora', 'goblet', 'amphora'], 55);
+  b.cascadeTower(8.8, -7.4, 4, 4, 12, 'amphora', 0.8);
+  b.cascadeTower(-10.0, 8.2, 3, 3, 10, 'marble_block', 0.92);
+  b.scatterLoose(34, 55, ['amphora', 'goblet', 'amphora'], 55);
   return themeLevel(
     10,
     'De Kruitkelder',
